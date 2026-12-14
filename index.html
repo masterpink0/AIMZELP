@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101014">
+<title>AIMZELP — AI Music Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101014;color:#f7f7fa;font-family:Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;color:inherit}
+header{height:72px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29292f;background:#151519;position:sticky;top:0;z-index:10}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px;color:#c7a2ff}
+nav{display:flex;gap:10px;align-items:center}
+nav button,.pill{background:transparent;border:0;padding:12px 15px;border-radius:25px;color:#aaa}
+nav button.active,nav button:hover{background:#29252f;color:white}
+.upgrade{background:linear-gradient(100deg,#a855f7,#ec4899);border:0;padding:12px 20px;border-radius:25px;font-weight:bold}
+main{max-width:1100px;margin:auto;padding:30px 20px 120px}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:32px;margin:5px 0 10px}
+.sub{color:#999;margin-bottom:25px}
+.panel{background:#19191f;border:1px solid #303039;border-radius:18px;padding:22px;margin-bottom:18px}
+.field-title{font-weight:bold;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+textarea,input,select{width:100%;background:#101014;border:1px solid #393942;color:white;border-radius:12px;padding:15px;outline:none}
+textarea{min-height:145px;resize:vertical}
+input:focus,textarea:focus,select:focus{border-color:#a855f7}
+.small{font-size:12px;color:#999}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.btn{border:0;border-radius:12px;padding:13px 18px;background:#302b39}
+.btn.primary{background:linear-gradient(100deg,#9333ea,#c026d3);font-weight:bold}
+.btn:hover{filter:brightness(1.15)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#29252f;color:#ddd;border:1px solid #45404c;padding:9px 13px;border-radius:30px;font-size:13px}
+.chip.selected{border-color:#c084fc;background:#3b2451}
+.generate{width:100%;padding:17px;font-size:17px;margin-top:18px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.toolbar button{background:#24242b;border:0;border-radius:30px;padding:13px 17px}
+.song{display:flex;align-items:center;gap:15px;background:#1b1b21;border:1px solid #303039;padding:14px;border-radius:17px;margin:12px 0;position:relative}
+.cover{width:76px;height:76px;flex-shrink:0;border-radius:12px;background:linear-gradient(145deg,#542c80,#171b39,#a13b87);display:grid;place-items:center;font-size:27px}
+.song-info{flex:1;min-width:0}
+.song-info strong{display:block;margin-bottom:7px}
+.song-info p{margin:0;color:#999;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{border:0;border-radius:50%;width:43px;height:43px;background:#303038;font-size:22px}
+.menu{display:none;position:absolute;right:10px;top:62px;width:225px;background:#29292f;border:1px solid #444;border-radius:13px;padding:7px;z-index:5;box-shadow:0 12px 35px #000a}
+.menu.show{display:block}
+.menu button{width:100%;display:flex;gap:12px;text-align:left;padding:12px;border:0;background:transparent;border-radius:8px;color:white}
+.menu button:hover{background:#414149}
+.menu hr{border:0;border-top:1px solid #444}
+.empty{text-align:center;padding:55px 15px;color:#999}
+.empty .symbol{font-size:48px;margin-bottom:12px}
+.player{position:fixed;bottom:0;left:0;right:0;background:#19191f;border-top:1px solid #393942;padding:12px 5%;display:flex;align-items:center;gap:15px;z-index:8}
+.player button{border:0;background:#302b39;border-radius:50%;width:42px;height:42px}
+.player-info{flex:1;min-width:0}
+.player-info strong{display:block;font-size:13px}
+.player-info span{font-size:11px;color:#999}
+audio{width:100%;max-width:360px;height:35px}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:20px}
+.modal-bg.show{display:flex}
+.modal{background:#202027;border:1px solid #45404c;border-radius:18px;padding:24px;width:100%;max-width:440px}
+.modal h2{margin-top:0}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions button{flex:1}
+.toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:#33313b;padding:13px 20px;border-radius:30px;display:none;z-index:30;text-align:center;max-width:90%}
+.toast.show{display:block}
+footer{text-align:center;color:#777;padding:25px;font-size:12px}
+@media(max-width:600px){
+ header{padding:0 15px;height:62px}
+ .logo{font-size:22px}
+ nav{gap:2px}
+ nav button{padding:10px 9px;font-size:12px}
+ .upgrade{padding:10px;font-size:12px}
+ main{padding:23px 13px 125px}
+ h1{font-size:27px}
+ .panel{padding:16px}
+ .song{gap:10px;padding:10px}
+ .cover{width:62px;height:62px}
+ .player{padding:10px}
+ audio{max-width:145px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">AIMZELP</div>
+ <nav>
+  <button class="active" onclick="showPage('create',this)">Create</button>
+  <button onclick="showPage('songs',this)">My Songs</button>
+  <button class="upgrade" onclick="showToast('Subscription plans will be available after payment setup.')">Upgrade</button>
+ </nav>
+</header>
+
+<main>
+<section id="create" class="page active">
+ <h1>Create Music</h1>
+ <p class="sub">Turn your ideas into music.</p>
+
+ <div class="panel">
+  <div class="field-title">
+   <span>Lyrics</span>
+   <span class="small">Custom Lyrics</span>
+  </div>
+  <textarea id="lyrics" placeholder="Write your song lyrics here..."></textarea>
+  <div class="row" style="margin-top:12px">
+   <button class="btn" onclick="showToast('AI Lyrics requires an AI provider connection.')">✨ Generate Lyrics</button>
+   <button class="btn" onclick="document.getElementById('lyrics').value=''">Clear Lyrics</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="field-title">Music Style</div>
+  <textarea id="style" style="min-height:90px" placeholder="Describe your music style, genre, mood, instruments and vocals..."></textarea>
+  <div class="chips">
+   <button class="chip" onclick="addStyle('Pop')">Pop</button>
+   <button class="chip" onclick="addStyle('Rock')">Rock</button>
+   <button class="chip" onclick="addStyle('Gospel')">Gospel</button>
+   <button class="chip" onclick="addStyle('Country')">Country</button>
+   <button class="chip" onclick="addStyle('R&B')">R&B</button>
+   <button class="chip" onclick="addStyle('Cinematic')">Cinematic</button>
+   <button class="chip" onclick="addStyle('Acoustic')">Acoustic</button>
+   <button class="chip" onclick="addStyle('Electronic')">Electronic</button>
+  </div>
+  <button class="btn" style="margin-top:14px;width:100%" onclick="showToast('AI Style Generation requires an AI provider connection.')">✨ Generate Music Style</button>
+ </div>
+
+ <div class="panel">
+  <div class="field-title">Song Details</div>
+  <input id="title" placeholder="Song title">
+  <div class="row" style="margin-top:12px">
+   <select id="mode">
+    <option value="Song">Full Song</option>
+    <option value="Instrumental">Instrumental</option>
+   </select>
+   <select id="vocal">
+    <option>Choose Vocal Style</option>
+    <option>Male Vocals</option>
+    <option>Female Vocals</option>
+    <option>Duet</option>
+    <option>Choir</option>
+   </select>
+  </div>
+  <button class="btn primary generate" onclick="showToast('Music generation is not connected yet. We will connect the AI music engine next.')">♫ Create Song</button>
+ </div>
+</section>
+
+<section id="songs" class="page">
+ <h1>My Songs</h1>
+ <p class="sub">Your music collection.</p>
+ <div class="toolbar">
+  <button onclick="showToast('Search will be available with your song library.')">⌕ Search</button>
+  <button onclick="showToast('Filters coming soon.')">▽ Filter</button>
+  <button onclick="showToast('Sorting options coming soon.')">☷ Sort</button>
+ </div>
+ <div id="songList">
+  <div class="empty">
+   <div class="symbol">♫</div>
+   <strong>Your songs will appear here</strong>
+   <p>Create your first song to start your library.</p>
+   <button class="btn primary" onclick="showPage('create',document.querySelector('nav button'))">Create Music</button>
+  </div>
+ </div>
+</section>
+
+<footer>AIMZELP · AI MUSIC STUDIO</footer>
+</main>
+
+<div class="player">
+ <button onclick="showToast('No song selected yet.')">▶</button>
+ <div class="player-info">
+  <strong id="nowPlaying">AIMZELP Music Player</strong>
+  <span>Ready to play your music</span>
+ </div>
+ <audio id="audioPlayer" controls></audio>
+</div>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+ <div class="modal">
+  <h2 id="modalTitle">Song Action</h2>
+  <p id="modalText" style="color:#aaa">Choose an option.</p>
+  <div class="modal-actions">
+   <button class="btn" onclick="closeModal()">Close</button>
+   <button class="btn primary" onclick="confirmModal()">Continue</button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let currentAction='';
+let currentSong='';
+
+function showPage(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button:not(.upgrade)').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ closeMenus();
+ window.scrollTo(0,0);
+}
+
+function addStyle(value){
+ const box=document.getElementById('style');
+ box.value=box.value ? box.value+', '+value : value;
+}
+
+function showToast(message){
+ const t=document.getElementById('toast');
+ t.textContent=message;
+ t.classList.add('show');
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+function closeMenus(){
+ document.querySelectorAll('.menu').forEach(m=>m.classList.remove('show'));
+}
+
+function toggleMenu(button){
+ const menu=button.parentElement.querySelector('.menu');
+ const wasOpen=menu.classList.contains('show');
+ closeMenus();
+ if(!wasOpen)menu.classList.add('show');
+}
+
+function songAction(action,song){
+ closeMenus();
+ currentAction=action;
+ currentSong=song;
+ const messages={
+  'Remix':'Create a new version of this song. The AI music engine will be connected later.',
+  'Edit':'Edit this song’s lyrics, title or music style.',
+  'Publish':'Publishing will be available after account and music services are connected.',
+  'Share':'Sharing links will be available after publishing is connected.',
+  'Create Visual':'Create a music visual or lyric video.',
+  'Download':'Audio download will be available when a generated audio file exists.',
+  'Manage':'Manage your song and library details.',
+  'Add to Queue':'Add this song to your playback queue.',
+  'Add to Playlist':'Add this song to a playlist.',
+  'Song Radio':'Discover similar music.'
+ };
+ document.getElementById('modalTitle').textContent=action;
+ document.getElementById('modalText').textContent=messages[action]||'';
+ document.getElementById('modalBg').classList.add('show');
+}
+
+function closeModal(){
+ document.getElementById('modalBg').classList.remove('show');
+}
+
+function confirmModal(){
+ if(currentAction==='Edit'){
+  showPage('create',document.querySelector('nav button'));
+  document.getElementById('title').value=currentSong;
+  showToast('You can edit your song details here.');
+ }else{
+  showToast(currentAction+' will be enabled when the required service is connected.');
+ }
+ closeModal();
+}
+
+document.addEventListener('click',function(e){
+ if(!e.target.closest('.more')&&!e.target.closest('.menu'))closeMenus();
+});
+</script>
+</body>
+</html>
